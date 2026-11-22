@@ -4,6 +4,16 @@
 **Course:** CSE 416 · Software Engineering  
 **Implementation status:** November 15, 2026 · Milestone 5 integration and release preparation
 
+## Try Divvy on iPhone
+
+Join the iOS beta through TestFlight: **[Download Divvy](https://testflight.apple.com/join/6BzJdym2)**.
+
+1. Open the invitation link on your iPhone.
+2. Install Apple's TestFlight app if prompted, then accept the invitation and install Divvy.
+3. Create an account and explore personal budgets, transaction review, groups, expense splitting, and payment confirmations. Linking a bank account is optional for testing manual group expenses.
+
+Please share bugs, confusing screens, and suggestions through TestFlight feedback or with the project team. Include the steps to reproduce and your iPhone/iOS version; redact personal and financial information from screenshots.
+
 ## Project Overview
 
 This project is a mobile-responsive web application for young adults who manage personal budgets while regularly sharing expenses with roommates, friends, and travel groups. It combines group expense splitting, settlement tracking, connected bank transactions, and personal category budgets in one application.
