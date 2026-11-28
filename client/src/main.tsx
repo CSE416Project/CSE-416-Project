@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { applyAppearance, readAppearance, useApplyAppearance } from './appearance';
 import ConnectedAccounts from './pages/banking/ConnectedAccounts';
+import OAuthReturn from './pages/banking/OAuthReturn';
 import WhatIfSimulator from './pages/budgets/WhatIfSimulator';
 import { clearRoute, previewRoutes, useHashRoute } from './router';
 import './theme.css';
@@ -18,6 +19,8 @@ applyAppearance(readAppearance());
 function Root() {
   useApplyAppearance();
   const route = useHashRoute();
+  // A bank that signs in on its own site (OAuth) sends the user back here; see OAuthReturn.
+  if (window.location.pathname === '/oauth-return') return <div className="device"><OAuthReturn /></div>;
   if (route === previewRoutes.simulator) return <div className="device"><WhatIfSimulator onBack={clearRoute} /></div>;
   if (route === previewRoutes.banking) return <div className="device"><ConnectedAccounts onBack={clearRoute} /></div>;
   return <App />;

@@ -1,6 +1,7 @@
 import { CountryCode, Products, type AccountBase, type RemovedTransaction, type Transaction } from 'plaid';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../../config/database.js';
+import { env } from '../../config/env.js';
 import { CLASSIFICATION_VERSION, refreshBankClassification } from './bank.classification.js';
 import { decryptToken, encryptToken } from './bank.crypto.js';
 import { BankingError, plaid, plaidErrorCode } from './plaid.client.js';
@@ -16,7 +17,10 @@ const signedBalance = (account: AccountBase) => {
 };
 
 export async function createLinkToken(userId: string, connectionId?: string) {
-  const base = { user: { client_user_id: userId }, client_name: 'Receipt Split', country_codes: [CountryCode.Us], language: 'en' };
+  const base = {
+    user: { client_user_id: userId }, client_name: 'Receipt Split', country_codes: [CountryCode.Us], language: 'en',
+    ...(env.PLAID_REDIRECT_URI ? { redirect_uri: env.PLAID_REDIRECT_URI } : {}),
+  };
   if (connectionId) {
     const connection = await prisma.bankConnection.findFirst({ where: { id: connectionId, userId } });
     if (!connection) throw new BankingError('Connection not found', 404);

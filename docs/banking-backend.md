@@ -11,6 +11,7 @@ The Connected accounts screen links bank accounts through Plaid Link and pulls t
    | --- | --- |
    | `PLAID_CLIENT_ID`, `PLAID_SECRET` | Plaid credentials. If either is missing, every route that calls Plaid returns 503 "Bank connections are not configured on this server". |
    | `PLAID_ENV` | `sandbox` (default) or `production`. |
+   | `PLAID_REDIRECT_URI` | Optional. Your deployed app address plus `/oauth-return`, for example `https://cse-416-project-tau.vercel.app/oauth-return`. Banks that sign users in on their own site (OAuth: Chase and most large banks) need it, and it must also be listed exactly the same under **Allowed redirect URIs** in the Plaid dashboard (Developers, API). Banks with a normal login form work without it. |
    | `BANK_TOKEN_KEY` | Optional, at least 32 characters. Encrypts stored access tokens. Defaults to a key derived from `JWT_SECRET`. |
 
 3. Apply the migration with `npx prisma migrate deploy`, then `npm run prisma:generate`. It only adds three tables, so existing data is untouched.
@@ -56,6 +57,16 @@ All routes are under `/api/banking` and require the session cookie.
 - `ITEM_LOGIN_REQUIRED`, `PENDING_EXPIRATION`, or `PENDING_DISCONNECT` set the connection to `NEEDS_ATTENTION` with "Consent expired". `POST /sync` skips it until the user re-authenticates.
 - If Plaid fails during disconnect, the local record is kept so the user can retry. An `ITEM_NOT_FOUND` response is treated as already revoked.
 
+## Banks that sign in on their own site (OAuth)
+
+Chase and most large banks do not take a login inside Plaid Link. Link sends the user to the bank's website, and the bank sends them back to the app afterwards. Plaid then needs a registered redirect address:
+
+1. In the Plaid dashboard open **Developers, API, Allowed redirect URIs** and add `https://<your deployed app>/oauth-return`.
+2. Set `PLAID_REDIRECT_URI` to the same value on the server. The link token then carries it. Without it, Link tells the user "You may need to update your app in order to connect to Chase."
+3. The client keeps the link token for the tab while the user is at the bank. On `/oauth-return` ([`OAuthReturn.tsx`](../client/src/pages/banking/OAuthReturn.tsx)) it reopens Link with that token and the page address (`receivedRedirectUri`), then finishes with the same exchange or re-authentication call as the Connect button, and returns to Connected accounts.
+
+Also needed for these banks: the Plaid account must be enabled for them in production. Check the dashboard for any institution registration that is still pending.
+
 ## Security
 
 - Access tokens never leave the server. They are encrypted with AES-256-GCM (random IV and auth tag per token) before being stored, and are never returned by any route.
@@ -81,4 +92,4 @@ Automated tests in `server/tests/banking.test.ts` mock Plaid, so they use no san
 - Sync runs after login and when the user presses Sync now. There is no webhook or scheduled sync while the user is logged out.
 - Only the Transactions product is requested. Plaid's detailed category is not stored.
 - Automatic matching is intentionally conservative; ambiguous expenses and transfers require manual handling.
-- `production` mode needs Plaid production approval and has not been tested.
+- `production` mode needs Plaid production approval. Linking a real bank in the browser works, but OAuth banks are only tested with mocks. In the TestFlight app the bank's page may open in Safari instead of inside the app, so the return trip needs a device test.

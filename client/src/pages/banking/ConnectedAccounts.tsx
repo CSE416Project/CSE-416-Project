@@ -75,7 +75,7 @@ export default function ConnectedAccounts({ onBack }: { onBack?: () => void }) {
 
   const reauthenticate = (account: Account) => { setExpandedId(null); return run(async () => {
     const { linkToken } = await bankingApi.linkToken(account.connectionId);
-    if (!await openPlaidLink(linkToken)) return;
+    if (!await openPlaidLink(linkToken, { connectionId: account.connectionId })) return;
     setAccounts((await bankingApi.reauthenticated(account.connectionId)).accounts);
     setNotice(`${account.nickname} reconnected.`);
   }); };

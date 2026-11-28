@@ -29,6 +29,9 @@ const envSchema = z.object({
   PLAID_CLIENT_ID: z.preprocess(value => value || undefined, z.string().min(1).optional()),
   PLAID_SECRET: z.preprocess(value => value || undefined, z.string().min(1).optional()),
   PLAID_ENV: z.enum(['sandbox', 'production']).default('sandbox'),
+  // Where OAuth banks (Chase and others) send the user back to after they approve at the bank. It must also be listed
+  // under Allowed redirect URIs in the Plaid dashboard, exactly as written. Without it those banks cannot connect.
+  PLAID_REDIRECT_URI: z.preprocess(value => value || undefined, z.url().optional()),
   // Optional dedicated key for encrypting Plaid access tokens; falls back to a key derived from JWT_SECRET.
   BANK_TOKEN_KEY: z.preprocess(value => value || undefined, z.string().min(32).optional()),
 });

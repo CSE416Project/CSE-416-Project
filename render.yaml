@@ -32,6 +32,8 @@ services:
         sync: false
       - key: PLAID_ENV
         value: sandbox
+      - key: PLAID_REDIRECT_URI
+        sync: false
       - key: AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT
         sync: false
       - key: AZURE_DOCUMENT_INTELLIGENCE_KEY

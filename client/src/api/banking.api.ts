@@ -51,7 +51,7 @@ export const bankingApi = {
 };
 
 type PlaidHandler = { open: () => void; destroy: () => void };
-type PlaidLink = { create: (config: { token: string; onSuccess: (publicToken: string) => void; onExit: () => void }) => PlaidHandler };
+type PlaidLink = { create: (config: { token: string; receivedRedirectUri?: string; onSuccess: (publicToken: string) => void; onExit: () => void }) => PlaidHandler };
 const scriptUrl = 'https://cdn.plaid.com/link/v2/stable/link-initialize.js';
 
 function loadPlaid(): Promise<PlaidLink> {
@@ -66,14 +66,40 @@ function loadPlaid(): Promise<PlaidLink> {
   });
 }
 
-/** Opens Plaid Link; resolves with a public token, or null if the user closed it. */
-export async function openPlaidLink(linkToken: string): Promise<string | null> {
+// Banks that use OAuth (Chase and most large banks) send the user to the bank's own site and then back to the app,
+// which reloads the page and loses everything in memory. The link token has to survive that trip, so it is kept for
+// the length of the tab until Link finishes.
+const pendingKey = 'divvy.plaid.pending-link';
+export type PendingLink = { linkToken: string; connectionId?: string };
+
+const storage = () => { try { return window.sessionStorage; } catch { return null; } };
+
+export function takePendingLink(): PendingLink | null {
+  const store = storage();
+  try {
+    const raw = store?.getItem(pendingKey);
+    store?.removeItem(pendingKey);
+    const value = raw ? JSON.parse(raw) as Partial<PendingLink> : null;
+    return value && typeof value.linkToken === 'string' ? { linkToken: value.linkToken, connectionId: value.connectionId } : null;
+  } catch { return null; }
+}
+
+const savePendingLink = (pending: PendingLink) => { try { storage()?.setItem(pendingKey, JSON.stringify(pending)); } catch { /* Link still works for banks without a redirect. */ } };
+const clearPendingLink = () => { try { storage()?.removeItem(pendingKey); } catch { /* nothing to clear */ } };
+
+/**
+ * Opens Plaid Link; resolves with a public token, or null if the user closed it. `connectionId` marks a repair of an
+ * existing connection, and `receivedRedirectUri` resumes a bank login that returned from an OAuth redirect.
+ */
+export async function openPlaidLink(linkToken: string, options: { connectionId?: string; receivedRedirectUri?: string } = {}): Promise<string | null> {
   const plaid = await loadPlaid();
+  if (!options.receivedRedirectUri) savePendingLink({ linkToken, connectionId: options.connectionId });
   return new Promise(resolve => {
     const handler = plaid.create({
       token: linkToken,
-      onSuccess: publicToken => { handler.destroy(); resolve(publicToken); },
-      onExit: () => { handler.destroy(); resolve(null); },
+      ...(options.receivedRedirectUri ? { receivedRedirectUri: options.receivedRedirectUri } : {}),
+      onSuccess: publicToken => { clearPendingLink(); handler.destroy(); resolve(publicToken); },
+      onExit: () => { clearPendingLink(); handler.destroy(); resolve(null); },
     });
     handler.open();
   });

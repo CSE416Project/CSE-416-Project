@@ -13,6 +13,7 @@ vi.mock('../src/modules/banking/plaid.client.js', async importOriginal => ({
 
 import { app } from '../src/app.js';
 import { prisma } from '../src/config/database.js';
+import { env } from '../src/config/env.js';
 import { decryptToken, encryptToken } from '../src/modules/banking/bank.crypto.js';
 
 const owner = request.agent(app), other = request.agent(app);
@@ -60,6 +61,19 @@ describe('bank connections', () => {
   it('requires authentication', async () => {
     await request(app).get('/api/banking/accounts').expect(401);
     await request(app).post('/api/banking/link-token').expect(401);
+  });
+
+  it('sends the redirect URI to Plaid only when one is configured, for new and repair connections', async () => {
+    const original = env.PLAID_REDIRECT_URI;
+    try {
+      env.PLAID_REDIRECT_URI = undefined;
+      await owner.post('/api/banking/link-token').send({}).expect(200);
+      expect(plaidMock.linkTokenCreate.mock.calls[0]![0]).not.toHaveProperty('redirect_uri');
+
+      env.PLAID_REDIRECT_URI = 'https://app.example.com/oauth-return';
+      await owner.post('/api/banking/link-token').send({}).expect(200);
+      expect(plaidMock.linkTokenCreate.mock.calls[1]![0].redirect_uri).toBe('https://app.example.com/oauth-return');
+    } finally { env.PLAID_REDIRECT_URI = original; }
   });
 
   it('creates a link token, exchanges it, encrypts the token and imports balances and transactions', async () => {
