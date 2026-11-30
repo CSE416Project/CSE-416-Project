@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { settlementsApi, paymentMethods } from '../../api/settlements.api';
+import { settlementsApi, paymentMethods, type SettlementInboxData } from '../../api/settlements.api';
 import Avatar from '../../components/common/Avatar';
 import MobileDialog from '../../components/common/MobileDialog';
 import { createRequestId } from '../../utils/requestId';
@@ -8,20 +8,21 @@ import { useLiveData } from '../dashboard/useLiveData';
 import { confirmAllocations, groupPayments, reportAllocations, type GroupPaymentPair, type GroupPayments } from './group-payments';
 import './settlements.css';
 
-export default function SettlementInbox({ active = true, onChanged, groupId }: { active?: boolean; onChanged?: () => void; groupId?: string }) {
-  const { data, error: loadError, refresh } = useLiveData(settlementsApi.inbox, active);
-  const [selection, setSelection] = useState<{ kind: 'send' | 'collect'; groupId: string; batchIds: string[] } | null>(null);
+export default function SettlementInbox({ active = true, onChanged, groupId, preview, previewSend = false }: { preview?: SettlementInboxData; previewSend?: boolean; active?: boolean; onChanged?: () => void; groupId?: string }) {
+  const { data: loaded, error: loadError, refresh } = useLiveData(settlementsApi.inbox, active && !preview);
+  const data = preview ?? loaded;
+  const [selection, setSelection] = useState<{ kind: 'send' | 'collect'; groupId: string; batchIds: string[] } | null>(previewSend && preview && groupId ? { kind: 'send', groupId, batchIds: preview.batches.map(batch => batch.id) } : null);
   const [memberId, setMemberId] = useState<string | null>(null);
   const [error, setError] = useState(''), [message, setMessage] = useState(''), [busy, setBusy] = useState(false);
   const changed = useRef(onChanged); changed.current = onChanged;
   useEffect(() => {
-    if (!active) return;
+    if (!active || preview) return;
     const listener = () => { void refresh(); };
     window.addEventListener('cse416:settlements', listener);
     return () => window.removeEventListener('cse416:settlements', listener);
-  }, [active, refresh]);
+  }, [active, refresh, preview]);
   const run = async (work: () => Promise<unknown>, success: string) => {
-    if (busy) return false;
+    if (busy || preview) return false;
     setBusy(true); setError('');
     try { await work(); await refresh(); window.dispatchEvent(new Event('cse416:settlements')); changed.current?.(); setMessage(success); return true; }
     catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not save. Please try again.'); return false; }
@@ -74,7 +75,7 @@ export default function SettlementInbox({ active = true, onChanged, groupId }: {
     })}
     {!selection && error && <p role="alert">{error}</p>}
     {!selection && message && <p className="settlement-status" role="status">{message}</p>}
-    {selection && <MobileDialog title={selection.kind === 'send' ? 'Confirm money sent' : 'Collection progress'} busy={busy} onClose={() => setSelection(null)}>
+    {selection && <MobileDialog staticPreview={!!preview} title={selection.kind === 'send' ? 'Confirm money sent' : 'Collection progress'} busy={busy} onClose={() => setSelection(null)}>
       {!selected && <p>All payments in this group are resolved.</p>}
       {selected && <>
           <div className="collection-summary">

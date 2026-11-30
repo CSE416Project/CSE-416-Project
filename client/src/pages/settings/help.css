@@ -1,0 +1,19 @@
+.help-center{padding-bottom:32px;line-height:1.5}
+.help-center h2{font-size:22px;line-height:1.25;margin:14px 0}
+.help-center p{font-size:14px}
+.help-center button{min-height:44px}
+.help-center .subscreen-heading{margin-bottom:20px}
+.help-welcome{padding:20px;border:1px solid var(--border);border-radius:20px;background:var(--surface)}
+.help-eyebrow{display:block;font-size:10px;letter-spacing:.09em;font-weight:700;color:var(--accent)}
+.help-welcome p{margin:12px 0;color:var(--muted)}
+.help-welcome .primary-button{margin-top:10px}
+.help-welcome small{display:block;text-align:center;margin-top:12px;color:var(--muted);font-size:11px}
+.help-center .help-section-title{font-size:16px;margin:26px 0 12px}
+.help-center details{border-bottom:1px solid var(--border);padding:13px 0;font-size:14px}
+.help-center summary{cursor:pointer;font-weight:600;padding:4px 0}
+.help-center details p{margin-top:10px;color:var(--muted)}
+.help-secondary:disabled{opacity:.45;cursor:default}
+.help-welcome>.help-secondary{width:100%;margin-top:12px}
+.help-center h2:focus{outline:none}
+.help-center summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.help-secondary{min-height:44px;border:1px solid var(--border);border-radius:12px;background:var(--page);color:var(--text);padding:10px 12px;font-size:13px;font-weight:600}

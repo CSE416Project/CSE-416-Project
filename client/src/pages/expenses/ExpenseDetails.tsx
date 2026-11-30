@@ -13,7 +13,7 @@ import './details.css';
 
 type Expense = { title: string; subtitle: string; amount: string; split?: PreviewSplit };
 
-export default function ExpenseDetails({ expense, groupName, members, onBack, onEdit, onDelete, onPaymentAction, onPaymentViewChange, initialBudgetOpen = false, highlightBudget = false }: { highlightBudget?: boolean; initialBudgetOpen?: boolean;
+export default function ExpenseDetails({ expense, groupName, members, onBack, onEdit, onDelete, onPaymentAction, onPaymentViewChange, initialBudgetOpen = false, initialPaymentsOpen = false, highlightBudget = false }: { highlightBudget?: boolean; initialBudgetOpen?: boolean; initialPaymentsOpen?: boolean;
   onDelete?: (acknowledgePayments: boolean) => Promise<void>; expense: Expense; groupName: string; members: SplitMember[]; onBack: () => void; onEdit: () => void; onPaymentAction: (memberId: string, action: PaymentAction, method?: string) => void | Promise<void>; onPaymentViewChange: (visible: boolean) => void;
 }) {
   const [deleting, setDeleting] = useState(false);
@@ -24,7 +24,7 @@ export default function ExpenseDetails({ expense, groupName, members, onBack, on
   const emphasizeBudget = highlightBudget && !budgetSetupSaved;
   const [budgetOpen, setBudgetOpen] = useState(initialBudgetOpen);
   const [receiptOpen, setReceiptOpen] = useState(false);
-  const [paymentsOpen, setPaymentsOpen] = useState(false);
+  const [paymentsOpen, setPaymentsOpen] = useState(initialPaymentsOpen);
   const [paymentBusy, setPaymentBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const split = expense.split;

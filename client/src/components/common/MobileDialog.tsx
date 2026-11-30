@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
-export default function MobileDialog({ title, busy, onClose, children, closeLabel = 'Close payment popup' }: { closeLabel?: string; title: string; busy: boolean; onClose: () => void; children: ReactNode }) {
+export default function MobileDialog({ title, busy, onClose, children, staticPreview = false, closeLabel = 'Close payment popup' }: { staticPreview?: boolean; closeLabel?: string; title: string; busy: boolean; onClose: () => void; children: ReactNode }) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose); close.current = onClose;
   const pending = useRef(busy); pending.current = busy;
   useEffect(() => {
+    if (staticPreview) return;
     const previous = document.activeElement as HTMLElement | null;
     const buttons = () => [...(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), select:not(:disabled), input:not(:disabled)') ?? [])];
     (buttons()[0] ?? panel.current)?.focus();
@@ -20,7 +21,7 @@ export default function MobileDialog({ title, busy, onClose, children, closeLabe
     document.addEventListener('keydown', keydown);
     const overflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', keydown); document.body.style.overflow = overflow; previous?.focus({ preventScroll: true }); };
-  }, []);
+  }, [staticPreview]);
   return <div className="settlement-overlay"><div ref={panel} tabIndex={-1} className="settlement-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} aria-busy={busy}>
     <header><h2 id={titleId}>{title}</h2><button type="button" aria-label={closeLabel} disabled={busy} onClick={onClose}>×</button></header>{children}
   </div></div>;

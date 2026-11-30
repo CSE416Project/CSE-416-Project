@@ -1,13 +1,14 @@
 import { useCallback, useRef, useState } from 'react';
-import { settlementsApi } from '../../api/settlements.api';
+import { settlementsApi, type SettlementPreview } from '../../api/settlements.api';
 import { createRequestId } from '../../utils/requestId';
 import { useLiveData } from '../dashboard/useLiveData';
 import { formatCents } from '../expenses/split';
 import BackArrow from '../../components/common/BackArrow';
 import './settlements.css';
-export default function SettlementReview({ groupId, groupName, onBack, onDone }: { groupId: string; groupName: string; onBack: () => void; onDone: () => void }) {
+export default function SettlementReview({ groupId, groupName, onBack, onDone, preview }: { preview?: SettlementPreview; groupId: string; groupName: string; onBack: () => void; onDone: () => void }) {
   const load = useCallback(() => settlementsApi.preview(groupId), [groupId]);
-  const { data, error: loadError, refresh } = useLiveData(load, true);
+  const { data: loaded, error: loadError, refresh } = useLiveData(load, !preview);
+  const data = preview ?? loaded;
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const requestId = useRef(createRequestId());
   return <main className="settlement-review"><header className="settlement-review-header"><button type="button" onClick={onBack} disabled={busy} aria-label="Back to group"><BackArrow /></button><div><h1>Split current expenses</h1><p>{groupName}</p></div></header>
@@ -33,7 +34,7 @@ export default function SettlementReview({ groupId, groupName, onBack, onDone }:
       <details className="settlement-review-help"><summary>How does this work?</summary><p>Any member can start a split. Only unpaid expenses that haven’t been included in a previous split appear here. Paid expenses stay in history.</p><p>Item assignments stay the same. Members can track payments from Home or Groups.</p></details>
       <div className="settlement-review-actions">
       <button type="button" className="group-primary" disabled={busy} onClick={async () => {
-        if (busy) return;
+        if (busy || preview) return;
         setBusy(true); setError('');
         try { await settlementsApi.initialize(groupId, { clientRequestId: requestId.current, expenseIds: data.expenseIds, totalCents: data.totalCents }); window.dispatchEvent(new Event('cse416:settlements')); onDone(); }
         catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not initialize split.'); }

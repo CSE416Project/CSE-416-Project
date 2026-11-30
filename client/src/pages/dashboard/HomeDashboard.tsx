@@ -1,6 +1,6 @@
 import BackArrow from '../../components/common/BackArrow';
 import { useEffect, useState } from 'react';
-import { budgetsApi } from '../../api/budgets.api';
+import { budgetsApi, type ApiPersonalBudget, type ApiHomeSummary } from '../../api/budgets.api';
 import { bankingApi } from '../../api/banking.api';
 import { relativeTime } from '../../utils/dates';
 import { budgetPeriod, categoryPct, toCategoryBudgets, totalPlannedCents, totalSpentCents } from '../budgets/categoryPlan';
@@ -9,19 +9,25 @@ import { barHeightPct, buildTodos, firstName, greetingFor, maxMonthCents, toMont
 import { useLiveData } from './useLiveData';
 import './dashboard.css';
 
+export type HomePreview = { personal: ApiPersonalBudget; home: ApiHomeSummary };
+
 const loadUnreviewedTransactions = () => bankingApi.transactions('unreviewed');
 
 // `active` is false while the tab is hidden: nothing is fetched or refreshed until the user opens Home.
-export default function HomeDashboard({ userName, onNavigate, onConnectBank = () => onNavigate('Profile'), onReviewTransactions = () => {}, onReviewCountChange, active = true }: {
+export default function HomeDashboard({ userName, onNavigate, onConnectBank = () => onNavigate('Profile'), onReviewTransactions = () => {}, onReviewCountChange, active = true, preview }: {
+  preview?: HomePreview;
   userName: string; onNavigate: (target: TodoTarget) => void; onConnectBank?: () => void; onReviewTransactions?: () => void; onReviewCountChange?: (count: number) => void; active?: boolean;
 }) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState('');
-  const personal = useLiveData(budgetsApi.personal, active);
-  const groups = useLiveData(budgetsApi.groups, active);
-  const home = useLiveData(budgetsApi.home, active);
-  const reviews = useLiveData(loadUnreviewedTransactions, active);
-  const history = useLiveData(budgetsApi.history, active && historyOpen);
+  const personalRead = useLiveData(budgetsApi.personal, active && !preview);
+  const personal = { ...personalRead, data: preview?.personal ?? personalRead.data };
+  const groupsRead = useLiveData(budgetsApi.groups, active && !preview);
+  const groups = { ...groupsRead, data: preview ? { groups: [] } : groupsRead.data };
+  const homeRead = useLiveData(budgetsApi.home, active && !preview);
+  const home = { ...homeRead, data: preview?.home ?? homeRead.data };
+  const reviews = useLiveData(loadUnreviewedTransactions, active && !preview);
+  const history = useLiveData(budgetsApi.history, active && historyOpen && !preview);
   const retry = () => { void personal.refresh(); void groups.refresh(); void home.refresh(); void reviews.refresh(); };
 
   const budgets = personal.data ? toCategoryBudgets(personal.data.categories) : [];

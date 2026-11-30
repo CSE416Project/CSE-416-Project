@@ -15,14 +15,14 @@ const FILTERS: { key: Filter; label: string }[] = [
 ];
 const labelFor = (key: BankReviewCategory | null) => key === 'income' ? 'Income' : CATEGORIES.find(item => item.key === key)?.label ?? 'Not categorized';
 const message = (error: unknown) => error instanceof ApiError ? error.message : error instanceof Error ? error.message : 'Unable to load transactions.';
-function ReviewEditor({ transaction, onCancel, onSaved }: { transaction: ApiBankTransaction; onCancel: () => void; onSaved: (transaction: ApiBankTransaction) => void }) {
+export function ReviewEditor({ transaction, onCancel, onSaved, preview = false }: { preview?: boolean; transaction: ApiBankTransaction; onCancel: () => void; onSaved: (transaction: ApiBankTransaction) => void }) {
   const [category, setCategory] = useState<BankBudgetCategory>(CATEGORIES.some(item => item.key === transaction.category) ? transaction.category as BankBudgetCategory : 'other');
   const incoming = transaction.amountCents <= 0;
   const [excluded, setExcluded] = useState(incoming || transaction.excluded);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const save = async () => {
-    if (saving) return;
+    if (saving || preview) return;
     setSaving(true); setError('');
     const review: TransactionReview = { category: incoming ? null : category, excluded, note: transaction.note, reviewed: true, splits: [] };
     try { onSaved((await bankingApi.reviewTransaction(transaction.id, review)).transaction); }

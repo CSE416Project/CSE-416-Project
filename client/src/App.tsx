@@ -1,8 +1,9 @@
+import GuidedTour from './pages/settings/GuidedTour';
 import BackArrow from './components/common/BackArrow';
 import { usePullRefresh } from './hooks/usePullRefresh';
 import GuestSplit from './pages/expenses/GuestSplit';
 import NotificationsPage from './pages/notifications/NotificationsPage';
-import NotificationsNavButton from './pages/notifications/NotificationsNavButton';
+import MainNavigation, { type Tab } from './components/common/MainNavigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import GoogleSignInButton from './components/auth/GoogleSignInButton';
 import { disableGoogleAutoSelect } from './components/auth/googleIdentity';
@@ -19,12 +20,8 @@ import TransactionReviewCenter from './pages/banking/TransactionReviewCenter';
 import type { FriendFixture, GroupFixture } from './pages/groups/GroupsWorkspace';
 import MobileGestureShell from './components/common/MobileGestureShell';
 
-type Tab = 'Home' | 'Budget' | 'Groups' | 'Notifications' | 'Profile';
 type AuthView = 'login' | 'signup' | 'forgot' | 'reset';
-const tabs: { label: Tab; glyph: string }[] = [
-  { label: 'Home', glyph: '⌂' }, { label: 'Budget', glyph: '▥' },
-  { label: 'Groups', glyph: '◎' }, { label: 'Notifications', glyph: '' }, { label: 'Profile', glyph: '●' },
-];
+
 
 export default function App({ initialUser, groupFixtures, friendFixtures }: {
   initialUser?: AppUser;
@@ -39,6 +36,8 @@ export default function App({ initialUser, groupFixtures, friendFixtures }: {
   const [loading, setLoading] = useState(!initialUser);
   const [submitting, setSubmitting] = useState(false);
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [helpReturn, setHelpReturn] = useState(0);
   const [tab, setTab] = useState<Tab>('Home');
   const [budgetTarget, setBudgetTarget] = useState<{ category: string; expenseId: string } | null>(null);
   useEffect(() => {
@@ -122,6 +121,8 @@ export default function App({ initialUser, groupFixtures, friendFixtures }: {
 
   if (guest && !user) return <MobileGestureShell><GuestSplit onClose={() => setGuest(false)} /></MobileGestureShell>;
 
+  if (user && tourOpen) return <MobileGestureShell><GuidedTour user={user} onClose={() => { setTourOpen(false); setTab('Profile'); setProfileAtRoot(false); setHelpReturn(value => value + 1); }} /></MobileGestureShell>;
+
   return <MobileGestureShell>
     {user ? <>
       <div hidden={tab !== 'Home'} className="profile-content"><HomeDashboard userName={user.name} active={tab === 'Home'} onNavigate={setTab} onConnectBank={() => { setOpenBankingRequest(request => request + 1); setTab('Profile'); }} onReviewCountChange={setTransactionReviewCount} onReviewTransactions={() => { setSimulatorOpen(false); setTransactionsMonth(new Date().toISOString().slice(0, 7)); setTransactionsOpen(true); setTab('Budget'); }} /></div>
@@ -129,11 +130,9 @@ export default function App({ initialUser, groupFixtures, friendFixtures }: {
       <div hidden={tab !== 'Budget' || simulatorOpen || transactionsOpen} className="profile-content"><CategoryBudgets onClearExpenseTarget={() => setBudgetTarget(null)} expenseTarget={budgetTarget} active={tab === 'Budget' && !simulatorOpen && !transactionsOpen} onReviewCountChange={setTransactionReviewCount} onOpenTransactions={month => { setSimulatorOpen(false); setTransactionsMonth(month); setTransactionsOpen(true); }} onOpenSimulator={() => { setSimulatorVisited(true); setTransactionsOpen(false); setSimulatorOpen(true); }} /></div>
       <div hidden={tab !== 'Budget' || !simulatorOpen} className="profile-content">{simulatorVisited && <WhatIfSimulator active={tab === 'Budget' && simulatorOpen} onBack={() => setSimulatorOpen(false)} />}</div>
       <div hidden={tab !== 'Budget' || !transactionsOpen} className="profile-content">{transactionsOpen && <TransactionReviewCenter initialMonth={transactionsMonth} onBack={() => setTransactionsOpen(false)} onUnreviewedDelta={delta => setTransactionReviewCount(current => Math.max(0, current + delta))} />}</div>
-      <div hidden={tab !== 'Profile'} className="profile-content"><ProfileSettings user={user} bankingRequest={openBankingRequest} onUserChange={setUser} onRootChange={setProfileAtRoot} onLogout={() => void logout()} /></div>
+      <div hidden={tab !== 'Profile'} className="profile-content"><ProfileSettings key={helpReturn} initialScreen={helpReturn ? 'help' : 'settings'} onStartTour={() => { setOpenBankingRequest(0); setTourOpen(true); }} user={user} bankingRequest={openBankingRequest} onUserChange={setUser} onRootChange={setProfileAtRoot} onLogout={() => void logout()} /></div>
       <div hidden={tab !== 'Groups'} className="profile-content"><GroupsWorkspace notificationTarget={notificationTarget} visible={tab === 'Groups'} currentUser={user} onRootChange={setGroupsAtRoot} initialGroupsData={groupFixtures} initialFriendsData={friendFixtures} /></div>
-      {(tab === 'Home' || tab === 'Notifications' || (tab === 'Budget' && !simulatorOpen && !transactionsOpen) || (tab === 'Profile' && profileAtRoot) || (tab === 'Groups' && groupsAtRoot)) && <nav className="bottom-nav" aria-label="Main navigation">
-        {tabs.map(({ label, glyph }) => label === 'Notifications' ? <NotificationsNavButton key={`${user.id}-notifications`} selected={tab === label} onClick={() => setTab(label)} /> : <button key={label} type="button" className={tab === label ? 'tab active' : 'tab'} aria-current={tab === label ? 'page' : undefined} onClick={() => setTab(label)}><span className="tab-glyph" aria-hidden="true">{glyph}{label === 'Budget' && transactionReviewCount > 0 && <b className="tab-review-badge">{transactionReviewCount > 9 ? '9+' : transactionReviewCount}</b>}</span><span>{label}</span></button>)}
-      </nav>}
+      {(tab === 'Home' || tab === 'Notifications' || (tab === 'Budget' && !simulatorOpen && !transactionsOpen) || (tab === 'Profile' && profileAtRoot) || (tab === 'Groups' && groupsAtRoot)) && <MainNavigation tab={tab} onNavigate={setTab} userId={user.id} transactionReviewCount={transactionReviewCount} />}
     </> : view === 'login' ? <main key="login" className="login-screen auth-login">
       <div className="login-intro"><div className="logo-tile"><img src={receiptLogo} width="52" height="52" alt="" /></div><h1>Welcome back</h1><p>Keep personal and shared spending in sync.</p></div>
       <form className="login-form" onSubmit={login}>
