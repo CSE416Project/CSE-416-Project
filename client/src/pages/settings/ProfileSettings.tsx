@@ -1,3 +1,4 @@
+import HelpCenter from './HelpCenter';
 import BackArrow from '../../components/common/BackArrow';
 import { photoDataUrl } from '../../utils/photoUpload';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
@@ -22,18 +23,20 @@ function SettingsRow({ title, subtitle, action, onClick }: {
   const content = <><span className="setting-row-copy"><strong>{title}</strong><small>{subtitle}</small></span>
     <span className={action ? 'setting-row-action' : 'setting-row-chevron'} aria-hidden="true">{action ?? '›'}</span></>;
   return onClick
-    ? <button type="button" className="setting-row" onClick={onClick}>{content}</button>
+    ? <button type="button" className="setting-row" data-tour={title === 'Bank connections' ? 'bank-connections' : undefined} onClick={onClick}>{content}</button>
     : <div className="setting-row">{content}</div>;
 }
 
-export default function ProfileSettings({ user, onUserChange, onLogout, onRootChange, bankingRequest = 0 }: {
+export default function ProfileSettings({ user, onUserChange, onLogout, onRootChange, bankingRequest = 0, onStartTour = () => {}, initialScreen = 'settings' }: {
   user: AppUser;
   onUserChange: (user: AppUser) => void;
   onLogout: () => void;
   onRootChange: (atRoot: boolean) => void;
   bankingRequest?: number;
+  onStartTour?: () => void;
+  initialScreen?: 'settings' | 'help';
 }) {
-  const [screen, setScreen] = useState<Screen>('settings');
+  const [screen, setScreen] = useState<Screen>(initialScreen);
   const profile = { name: user.name, username: user.username, birthday: user.birthday, bio: user.bio, photoUrl: user.photoUrl };
   const [draft, setDraft] = useState<Profile>(profile);
   const [message, setMessage] = useState('');
@@ -79,6 +82,8 @@ export default function ProfileSettings({ user, onUserChange, onLogout, onRootCh
     {item.photoUrl ? <img src={item.photoUrl} alt="" /> : item.name.trim().charAt(0).toUpperCase() || '?'}
   </span>;
 
+  if (screen === 'help') return <HelpCenter onBack={back} onStartTour={onStartTour} />;
+
   if (screen === 'banking') return <ConnectedAccounts onBack={back} />;
 
   return <main className="settings-screen">
@@ -98,7 +103,7 @@ export default function ProfileSettings({ user, onUserChange, onLogout, onRootCh
       <SettingsRow title="Notifications" subtitle="Budgets, settlements, and reminders" onClick={() => open('notifications')} />
       <SettingsRow title="Appearance" subtitle={`${theme} theme`} action={theme} onClick={() => open('appearance')} />
       <SettingsRow title="Privacy & security" subtitle="Permissions and connected data" onClick={() => open('privacy')} />
-      <SettingsRow title="Help & legal" subtitle="Support, privacy policy, and terms" onClick={() => open('help')} />
+      <SettingsRow title="Help" subtitle="Guided tour and answers to common questions" onClick={() => open('help')} />
       <button className="logout-button" type="button" onClick={onLogout}>Log out</button>
     </>}
     {screen === 'edit' && <>
@@ -192,9 +197,9 @@ export default function ProfileSettings({ user, onUserChange, onLogout, onRootCh
       }}>Delete account <span aria-hidden="true">›</span></button>
       {message && <p className="setting-notice" role="status">{message}</p>}
     </>}
-    {['notifications', 'appearance', 'privacy', 'help'].includes(screen) && <>
+    {['notifications', 'appearance', 'privacy'].includes(screen) && <>
       <header className="subscreen-heading"><button type="button" onClick={back} aria-label="Back to Settings"><BackArrow /></button>
-        <h1>{({ notifications: 'Notifications', appearance: 'Appearance', privacy: 'Privacy & security', help: 'Help & legal' } as Record<string, string>)[screen]}</h1></header>
+        <h1>{({ notifications: 'Notifications', appearance: 'Appearance', privacy: 'Privacy & security' } as Record<string, string>)[screen]}</h1></header>
       {screen === 'notifications' && <label className="setting-row preference-control"><span className="setting-row-copy"><strong>Reminders</strong><small>Preview preference for budgets and settlements</small></span>
         <input type="checkbox" checked={reminders} onChange={event => setReminders(event.target.checked)} /></label>}
       {screen === 'appearance' && <fieldset className="appearance-options"><legend>Theme preference</legend>
@@ -203,7 +208,6 @@ export default function ProfileSettings({ user, onUserChange, onLogout, onRootCh
         <p>Light is the default. Your choice is saved on this browser.</p>
       </fieldset>}
       {screen === 'privacy' && <p className="setting-info">Permissions and connected data will appear here when account and bank connections are available.</p>}
-      {screen === 'help' && <p className="setting-info">Support and legal documents will be linked here when they are available.</p>}
     </>}
   </main>;
 }

@@ -14,3 +14,6 @@ coverage/
 /.cloudflare-build/
 /.chart-data-*/
 /output/*.pptx
+
+/.m5-build/
+/.m6-build/

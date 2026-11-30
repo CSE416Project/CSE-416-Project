@@ -97,7 +97,9 @@ function Header({ title, subtitle, back, trailing }: { title: string; subtitle?:
   </header>;
 }
 
-export default function GroupsWorkspace({ onRootChange, currentUser, initialGroupsData, initialFriendsData, notificationTarget, visible = true }: {
+export default function GroupsWorkspace({ onRootChange, currentUser, initialGroupsData, initialFriendsData, notificationTarget, visible = true, initialPreviewSplits, previewStart }: {
+  initialPreviewSplits?: Record<string, PreviewSplit[]>;
+  previewStart?: 'list' | 'friends' | 'select' | 'customize' | 'detail';
   notificationTarget?: { groupId: string; expenseId?: string; request: number } | null;
   visible?: boolean;
   onRootChange: (atRoot: boolean) => void;
@@ -107,21 +109,21 @@ export default function GroupsWorkspace({ onRootChange, currentUser, initialGrou
 }) {
   const [viewedExpense, setViewedExpense] = useState<{ title: string; subtitle: string; amount: string; split?: PreviewSplit } | null>(null);
   const [savedSplit, setSavedSplit] = useState<PreviewSplit | null>(null);
-  const [previewSplits, setPreviewSplits] = useState<Record<string, PreviewSplit[]>>({});
+  const [previewSplits, setPreviewSplits] = useState<Record<string, PreviewSplit[]>>(initialPreviewSplits ?? {});
   const requestId = useRef(createRequestId());
   const paymentRequestIds = useRef(new Map<string, string>());
   const refreshSequence = useRef(0);
-  const screenRef = useRef<Screen>('list');
+  const screenRef = useRef<Screen>(initialGroupsData ? previewStart ?? 'list' : 'list');
   const [expensesLoading, setExpensesLoading] = useState(!initialGroupsData);
-  const [screen, setScreen] = useState<Screen>('list');
+  const [screen, setScreen] = useState<Screen>(initialGroupsData ? previewStart ?? 'list' : 'list');
   const [groups, setGroups] = useState<Group[]>(initialGroupsData ?? initialGroups);
-  const [activeId, setActiveId] = useState<number | string | null>(null);
+  const [activeId, setActiveId] = useState<number | string | null>(previewStart === 'detail' ? initialGroupsData?.[0]?.id ?? null : null);
   const activeIdRef = useRef(activeId); activeIdRef.current = activeId;
   const [historyCursors, setHistoryCursors] = useState<Record<string, string | null>>({});
   const [historyBusy, setHistoryBusy] = useState(false);
   const expenseSequence = useRef(0);
-  const [draft, setDraft] = useState<Group>(initialDraft);
-  const [selected, setSelected] = useState<string[]>([]);
+  const [draft, setDraft] = useState<Group>(() => previewStart === 'customize' && initialGroupsData?.[0] ? initialGroupsData[0] : initialDraft());
+  const [selected, setSelected] = useState<string[]>(previewStart === 'customize' ? initialGroupsData?.[0]?.members ?? [] : []);
   const [query, setQuery] = useState('');
   const [friends, setFriends] = useState<Friend[]>(initialFriendsData ?? []);
   const [searchResults, setSearchResults] = useState<Friend[]>([]);
@@ -711,9 +713,9 @@ export default function GroupsWorkspace({ onRootChange, currentUser, initialGrou
         <button type="button" onClick={() => photoInput.current?.click()}>Add group photo</button></div>
       <input ref={photoInput} hidden type="file" accept="image/*" onChange={choosePhoto} aria-label="Upload group photo" />
       <form className="group-form" id="create-group" onSubmit={createGroup}>
-        <label>GROUP NAME<input required maxLength={70} value={draft.name} onChange={event => updateGroup({ name: event.target.value })} placeholder="Group name" /></label>
+        <label data-tour="group-name">GROUP NAME<input required maxLength={70} value={draft.name} onChange={event => updateGroup({ name: event.target.value })} placeholder="Group name" /></label>
         <label>DESCRIPTION · OPTIONAL<input maxLength={180} value={draft.description} onChange={event => updateGroup({ description: event.target.value })} placeholder="What is this group for?" /></label>
-        <div><span className="group-field-label">PURPOSE</span><div className="group-type-picker">{(['General', 'Trip', 'Recurring'] as GroupType[]).map(type =>
+        <div data-tour="group-purpose"><span className="group-field-label">PURPOSE</span><div className="group-type-picker">{(['General', 'Trip', 'Recurring'] as GroupType[]).map(type =>
           <button type="button" className={draft.type === type ? 'selected' : ''} key={type} onClick={() => updateGroup({ type })}>{type}</button>)}</div>
           <small className="group-type-help">{draft.type === 'General' ? 'General groups support any shared expense and flexible splitting.' :
             draft.type === 'Trip' ? 'Trip groups have dates and future cost planning.' :

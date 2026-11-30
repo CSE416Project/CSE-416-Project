@@ -1,0 +1,159 @@
+.guided-tour{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;background:var(--page)}
+.tour-label{display:flex;justify-content:space-between;gap:8px;flex:none;padding:8px 12px;background:var(--soft-green);color:var(--accent);font-size:10px;line-height:1.4}
+.tour-label>span:first-child{font-weight:700}
+.tour-stage{position:relative;display:flex;flex:1;min-height:100px;overflow:hidden}
+.tour-screen{display:flex;flex:1;flex-direction:column;min-height:0;min-width:0;width:100%}
+.tour-screen .settings-screen{padding-top:20px}
+.tour-highlight{position:absolute;pointer-events:none;border:2px solid var(--accent);border-radius:14px;box-shadow:0 0 0 2000px #071a1108,0 0 0 5px color-mix(in srgb,var(--accent) 10%,transparent);z-index:2}
+.tour-welcome .tour-highlight{border-color:transparent;box-shadow:none}
+.tour-hotspot{display:block;width:100%;height:100%;border:0;border-radius:12px;background:transparent;pointer-events:auto;cursor:pointer}
+.tour-hotspot:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.tour-coach{position:relative;flex:none;max-height:49%;overflow:auto;padding:10px 22px 20px;border:1px solid color-mix(in srgb,var(--accent) 18%,var(--surface));border-bottom:0;border-radius:28px 28px 0 0;background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--mint) 50%,transparent),transparent 65%),var(--surface);box-shadow:0 -8px 30px #163c2810;z-index:3}
+.tour-coach-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px}
+.tour-chapter{padding:5px 10px;border-radius:20px;background:var(--soft-green);color:var(--accent);font-weight:600}
+.tour-coach-meta button{min-height:40px;border:0;background:none;color:var(--muted);padding:8px 0 8px 12px;font-size:12px}
+.tour-coach-meta button:hover{color:var(--accent)}
+.tour-guide-heading{display:flex;align-items:center;gap:12px;margin:0 0 4px}
+.tour-guide-art{width:56px;height:56px;flex:none;filter:drop-shadow(0 3px 3px #163c280d)}
+.tour-guide-intro{flex:1;min-width:0}
+.tour-guide-intro>span{font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--accent)}
+.tour-progress-copy{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;color:var(--muted)}
+.tour-progress-copy strong{color:var(--accent);font-size:14px}
+.tour-progress{flex:1;min-width:0;height:5px;margin-left:7px;border:0;border-radius:8px;overflow:hidden;accent-color:var(--accent);background:var(--border)}
+.tour-progress::-webkit-progress-bar{background:var(--soft-green)}
+.tour-progress::-webkit-progress-value{background:var(--accent);border-radius:8px}
+.tour-progress::-moz-progress-bar{background:var(--accent)}
+.tour-coach h2{font-size:21px;letter-spacing:-.4px;line-height:1.25;margin:8px 0}
+.tour-coach h2:focus{outline:none}
+.tour-coach p{font-size:14px;line-height:1.55;color:var(--muted)}
+.tour-controls{display:flex;gap:12px;margin-top:18px}
+.tour-controls .help-secondary{flex:0 0 auto;min-height:48px;background:transparent;border-color:transparent;color:var(--muted);font-size:13px;padding:10px 4px}
+.tour-controls .help-secondary:hover:not(:disabled){color:var(--accent);background:var(--soft-green)}
+.tour-controls .primary-button{flex:1;min-height:48px;height:auto;padding:12px;font-size:14px;border-radius:16px;box-shadow:0 4px 0 color-mix(in srgb,var(--primary) 75%,black);transition:transform .15s,box-shadow .15s}
+.tour-controls .primary-button:hover{transform:translateY(-1px);box-shadow:0 5px 0 color-mix(in srgb,var(--primary) 75%,black)}
+.tour-controls .primary-button:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in srgb,var(--primary) 75%,black)}
+.tour-coach .tour-unavailable{font-size:11px;margin-top:6px;color:var(--accent)}
+@media(max-height:650px){.tour-coach{padding:4px 14px 12px}.tour-guide-art{width:38px;height:38px}.tour-guide-heading{gap:8px}.tour-coach-meta button{min-height:32px}.tour-coach h2{font-size:17px;margin:6px 0}.tour-coach p{font-size:12px;line-height:1.45}.tour-controls{margin-top:10px}.tour-controls .primary-button,.tour-controls .help-secondary{min-height:44px}.tour-label{padding:5px 10px}}
+@media(prefers-reduced-motion:reduce){.tour-controls .primary-button{transition:none}.tour-controls .primary-button:hover,.tour-controls .primary-button:active{transform:none}}
+/* Browser safe areas; the native device shell already supplies these insets. */
+.guided-tour{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.native-app .guided-tour{padding:0}
+.tour-label{margin:12px 14px 8px;padding:9px 12px;border:1px solid color-mix(in srgb,var(--accent) 12%,transparent);border-radius:14px;flex-wrap:wrap;column-gap:12px;row-gap:3px;font-size:10px}
+.tour-label>span{min-width:0;overflow-wrap:anywhere}
+.tour-label>span:last-child{margin-left:auto}
+.tour-highlight{border-radius:18px;box-shadow:none}
+.tour-highlight-look{border:1.5px solid var(--blue-caption);box-shadow:0 0 0 4px color-mix(in srgb,var(--soft-blue) 65%,transparent),0 4px 14px #14394b0a}
+.tour-highlight-tap{border:2px solid var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--mint) 65%,transparent),0 4px 14px #163c2814}
+.tour-hotspot{border-radius:16px}
+.tour-welcome .tour-highlight{border-color:transparent;box-shadow:none}
+.tour-guide-intro .tour-instruction{display:flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.045em;line-height:1.4}
+.tour-instruction svg{flex:none}
+.tour-guide-intro .is-look{color:var(--blue-caption)}
+.tour-instruction-hint{display:block;margin-top:3px;color:var(--muted);font-size:10px;line-height:1.35}
+@media(max-width:350px){.tour-label{margin:10px 12px 6px}.tour-label>span:last-child{margin-left:0}.tour-guide-intro .tour-instruction{font-size:8px;letter-spacing:0}.tour-instruction-hint{font-size:9px}}
+/* The accent follows the actual element's radius, even while its scroller moves. */
+.tour-highlight,.tour-highlight-tap,.tour-highlight-look{border:0;box-shadow:none;border-radius:0}
+
+
+/* Keep the masthead comfortably below the shell's notch/status-bar safe area. */
+.tour-label{margin:24px 18px 12px;padding:14px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:0 3px 12px #163c2806;font-size:12px;line-height:1.4}
+.tour-label>span:first-child{font-size:15px;font-weight:700;letter-spacing:-.2px}
+.tour-label>span:last-child{margin-left:0;color:var(--muted)}
+@media(max-height:650px){.tour-label{margin:20px 14px 8px;padding:10px 14px;gap:3px}.tour-label>span:first-child{font-size:14px}.tour-label>span:last-child{font-size:11px}}
+
+/* Keep the earlier outlines, with subtle dimming outside the current feature. */
+.tour-screen [data-tour-focus="tap"]{box-shadow:0 0 0 2px var(--accent),0 0 0 5px color-mix(in srgb,var(--mint) 50%,transparent)}
+.tour-screen [data-tour-focus="look"]{box-shadow:0 0 0 2px var(--blue-caption),0 0 0 5px color-mix(in srgb,var(--soft-blue) 50%,transparent)}
+.tour-highlight,.tour-highlight-look,.tour-highlight-tap{border:0;box-shadow:0 0 0 2000px #2026221c;background:transparent}
+.tour-hotspot{border-radius:inherit}
+.tour-welcome .tour-highlight{box-shadow:none}
+/* The tour masthead already provides top clearance; avoid repeating full-page padding. */
+.tour-screen .home-screen,
+.tour-screen .groups-workspace,
+.tour-screen .cb-screen,
+.tour-screen .banking-workspace,
+.tour-screen .settings-screen,
+.tour-screen .expense-header{padding-top:12px}
+/* A full-size mask prevents seams and keeps positioned screen content below the dimmer. */
+.tour-stage{isolation:isolate}
+.tour-screen{position:relative;z-index:0;background:var(--page)}
+.tour-dimmer{position:absolute;inset:0;z-index:1;display:block;pointer-events:none}
+.tour-highlight,.tour-highlight-look,.tour-highlight-tap{box-shadow:none}
+.guided-tour:not(.tour-welcome){background:color-mix(in srgb,#202622 11%,var(--page))}
+/* A light separator keeps the focus ring distinct from green cards and buttons. */
+.tour-screen [data-tour-focus="look"],
+.tour-screen [data-tour-focus="tap"]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--accent),0 0 0 8px color-mix(in srgb,var(--mint) 55%,transparent)}
+/* Navigation clips outside shadows, so draw its complete frame inside the tab. */
+.tour-screen .bottom-nav [data-tour-focus="tap"],
+.tour-screen .bottom-nav [data-tour-focus="look"]{border-radius:12px;box-shadow:inset 0 0 0 3px var(--accent),inset 0 0 0 6px #fff}
+.tour-label{background:transparent;border-color:transparent;box-shadow:none}
+
+.tour-screen [data-tour="group-name"],
+.tour-screen [data-tour="group-purpose"]{border-radius:12px}
+/* Reveal the entire focus ring with minimal scrolling, rather than cropping the page title. */
+.tour-screen [data-tour-focus]{scroll-margin-block:12px;scroll-margin-inline:10px}
+.tour-screen [data-tour="group-name"],
+.tour-screen [data-tour="group-purpose"]{padding:8px}
+/* Give grouped controls breathing room inside a complete rounded focus frame. */
+.tour-screen .expense-receipt,
+.tour-screen .review-tabs,
+.tour-screen .cb-section-row{padding:10px;border-radius:14px}
+.tour-screen .expense-name-input{border-radius:14px}
+.tour-screen .expense-body{scroll-padding-block:12px;padding-top:12px}
+/* Fit the combined setup overview without changing the actual group form. */
+.tour-page-customize .group-photo-editor,.tour-page-customize #create-group>label:nth-child(2){display:none}
+.tour-page-customize #create-group{border-radius:14px;padding:8px;gap:8px}
+.tour-page-customize #create-group input{height:36px}
+.tour-page-customize .member-preview-card{padding:6px}
+.tour-page-customize .member-preview-card .group-avatar{width:28px;height:28px}
+.tour-page-customize .groups-workspace{padding-top:8px}
+.tour-page-customize .group-header{margin-bottom:6px;min-height:36px}
+.tour-payment-screen{width:100%;min-height:0;overflow:auto;padding:12px 23px}
+.tour-payment-screen>h1{font-size:22px;margin:0 0 16px}
+.tour-screen .settlement-review-header{padding-top:12px}
+.tour-page-send-payment .settlement-overlay{position:static;padding:0;background:none;display:block}
+.tour-page-send-payment .settlement-dialog{width:100%;max-height:none;box-shadow:none;padding:12px;border-radius:16px}
+.tour-page-send-payment .tour-payment-screen>h1,.tour-page-send-payment .settlement-inbox>h2,.tour-page-send-payment .settlement-inbox>div:not(.settlement-overlay){display:none}
+
+@media(max-height:650px){
+
+  .tour-page-customize .group-header{display:none}
+  .tour-page-customize .groups-workspace{padding-top:12px}
+}
+
+/* Keep the setup form in normal CSS coordinates so the spotlight aligns across browsers. */
+.tour-page-customize #create-group{gap:6px;padding:8px}
+.tour-page-customize #create-group label{gap:4px}
+.tour-page-customize #create-group>div{margin:0}
+.tour-page-customize #create-group .group-field-label{margin:0 0 4px}
+.tour-page-customize .member-preview-card{gap:8px}
+.tour-page-customize .member-preview-card>div{gap:3px}
+.tour-page-customize .group-type-picker button{padding:8px 10px;min-height:36px}
+.tour-page-customize .member-preview-card>button{padding:6px;min-height:32px}
+.tour-page-customize #create-group .group-type-help{margin:4px 0;font-size:11px}
+.tour-page-customize #create-group .member-preview{margin-top:6px}
+.tour-page-send-payment .settlement-dialog{border:0;background:transparent}
+.tour-page-send-payment .tour-payment-screen{padding-bottom:20px}
+.tour-page-send-payment .tour-coach{border-top-color:transparent}
+@media(max-height:650px){
+ .tour-page-customize #create-group{gap:4px;padding:6px}
+ .tour-page-customize #create-group input{height:30px}
+ .tour-page-customize #create-group .group-type-help{display:none}
+ .tour-page-customize .member-preview-card .group-avatar{width:22px;height:22px}
+ .tour-page-customize .member-preview-card{padding:4px}
+}
+@media(max-height:650px){
+ .tour-page-customize .tour-guide-heading{display:none}
+ .tour-page-customize .tour-coach p{font-size:11px;line-height:1.35}
+ .tour-page-customize #create-group [data-tour="group-name"],
+ .tour-page-customize #create-group [data-tour="group-purpose"]{padding:4px}
+ .tour-page-customize #create-group label{font-size:9px}
+ .tour-page-customize #create-group .member-preview-card{display:flex;align-items:center;justify-content:space-between}
+ .tour-page-customize .member-preview-card>button{font-size:10px;padding:4px}
+}
+/* Keep edge-tab highlights clear of the navigation container's rounded clipping. */
+.tour-screen .bottom-nav [data-tour-focus="tap"],
+.tour-screen .bottom-nav [data-tour-focus="look"]{margin:3px;min-width:0;border-radius:12px;box-shadow:inset 0 0 0 3px var(--accent),inset 0 0 0 6px #fff}
+.tour-transaction-preview{width:100%;min-height:0;overflow:auto;padding:20px 23px}
+.tour-transaction-preview .bank-dialog-backdrop{position:static;display:block;padding:0;background:none}
+.tour-transaction-preview .transaction-review-dialog{width:100%;max-height:none;margin:0;box-shadow:none}

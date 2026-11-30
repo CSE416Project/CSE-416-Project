@@ -33,9 +33,9 @@ function DisconnectDialog({ account, onCancel, onConfirm }: { account: Account; 
 
 const message = (error: unknown) => error instanceof ApiError && error.status === 401 ? 'Sign in to manage bank connections.' : error instanceof Error ? error.message : 'Something went wrong';
 
-export default function ConnectedAccounts({ onBack }: { onBack?: () => void }) {
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [loading, setLoading] = useState(true);
+export default function ConnectedAccounts({ onBack, previewAccounts }: { onBack?: () => void; previewAccounts?: Account[] }) {
+  const [accounts, setAccounts] = useState<Account[]>(previewAccounts ?? []);
+  const [loading, setLoading] = useState(!previewAccounts);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [pendingDisconnect, setPendingDisconnect] = useState<Account | null>(null);
@@ -48,21 +48,22 @@ export default function ConnectedAccounts({ onBack }: { onBack?: () => void }) {
   const hasRecentSync = lastAdded !== null && accounts.some(account => account.status === 'synced' && account.syncedAt);
 
   useEffect(() => {
+    if (previewAccounts) return;
     let active = true;
     bankingApi.accounts()
       .then(result => { if (active) setAccounts(result.accounts); })
       .catch(error => { if (active) setNotice(message(error)); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [previewAccounts]);
 
   usePullRefresh(async () => {
     const result = await bankingApi.accounts();
     setAccounts(result.accounts);
-  });
+  }, !previewAccounts);
   // Runs an API action with a shared busy flag; failures surface as a notice.
   const run = async (action: () => Promise<void>) => {
-    if (busy) return;
+    if (busy || previewAccounts) return;
     setBusy(true); setNotice('');
     try { await action(); } catch (error) { setNotice(message(error)); } finally { setBusy(false); }
   };
